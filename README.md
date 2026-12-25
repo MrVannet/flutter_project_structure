@@ -151,7 +151,7 @@ npx pphatdev/registry add skill MrVannet/flutter-project-structure-skill
 npx pphatdev/registry remove skill MrVannet/flutter-project-structure-skill
 ```
 
-The skill repository is private: you need access to it on GitHub.
+The skill repository is public: https://github.com/MrVannet/flutter-project-structure-skill
 
 ## Placeholders to replace
 
