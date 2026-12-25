@@ -161,6 +161,7 @@
 				8F94D963C6FA5D936980C419 /* Copy Firebase config */,
 				9705A1C41CF9048500538489 /* Embed Frameworks */,
 				3B06AD1E1E4923F5004D2608 /* Thin Binary */,
+				C7A5D1E09B3F4A6282D4E6F1 /* Upload Crashlytics symbols */,
 			);
 			buildRules = (
 			);
@@ -273,7 +274,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "if [ \"${FCM_ENABLED:-NO}\" = \"YES\" ]; then\n  /bin/sh \"$SRCROOT/scripts/copy-firebase-plist.sh\"\nfi\n";
+			shellScript = "if [ \"${FCM_ENABLED:-NO}\" = \"YES\" ] || [ \"${CRASHLYTICS_ENABLED:-NO}\" = \"YES\" ]; then\n  /bin/sh \"$SRCROOT/scripts/copy-firebase-plist.sh\"\nfi\n";
 		};
 		9740EEB61CF901F6004384FC /* Run Script */ = {
 			isa = PBXShellScriptBuildPhase;
@@ -289,6 +290,23 @@
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
 			shellScript = "/bin/sh \"$FLUTTER_ROOT/packages/flutter_tools/bin/xcode_backend.sh\" build";
+		};
+		C7A5D1E09B3F4A6282D4E6F1 /* Upload Crashlytics symbols */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+				"${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}/Contents/Resources/DWARF/${TARGET_NAME}",
+				"$(TARGET_BUILD_DIR)/$(INFOPLIST_PATH)",
+			);
+			name = "Upload Crashlytics symbols";
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "if [ \"${CRASHLYTICS_ENABLED:-NO}\" = \"YES\" ]; then\n  /bin/sh \"$SRCROOT/scripts/upload-crashlytics-symbols.sh\"\nfi\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 
@@ -762,6 +780,7 @@
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
 				DEVELOPMENT_TEAM = 664K6U434T;
 				ENABLE_BITCODE = NO;
+				CRASHLYTICS_ENABLED = YES;
 				FCM_ENABLED = YES;
 				FIREBASE_IOS_APP_ID = "1:788475824056:ios:ffe44ffc4dbcb06339f14d";
 				FIREBASE_PLIST_FILE = "Runner/Config/GoogleService-Info-SIT.plist";
@@ -811,6 +830,7 @@
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
 				DEVELOPMENT_TEAM = 664K6U434T;
 				ENABLE_BITCODE = NO;
+				CRASHLYTICS_ENABLED = YES;
 				FCM_ENABLED = YES;
 				FIREBASE_IOS_APP_ID = "1:788475824056:ios:ffe44ffc4dbcb06339f14d";
 				FIREBASE_PLIST_FILE = "Runner/Config/GoogleService-Info-SIT.plist";
@@ -1741,6 +1761,7 @@
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
 				DEVELOPMENT_TEAM = 664K6U434T;
 				ENABLE_BITCODE = NO;
+				CRASHLYTICS_ENABLED = YES;
 				FCM_ENABLED = YES;
 				FIREBASE_IOS_APP_ID = "1:788475824056:ios:ffe44ffc4dbcb06339f14d";
 				FIREBASE_PLIST_FILE = "Runner/Config/GoogleService-Info-SIT.plist";

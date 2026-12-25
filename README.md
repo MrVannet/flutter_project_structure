@@ -110,7 +110,7 @@ navigate after them yourself.
 
 ```text
 lib/
-├── core/            # configs, network, routes, storage, theme, utils, widgets, FCM
+├── core/            # configs, network, routes, storage, theme, utils, widgets, FCM, crash reports
 ├── features/        # one folder per feature
 │   ├── auth/        # model, repository, view, viewmodel
 │   ├── home_screen/ # view, viewmodel
@@ -160,6 +160,25 @@ https://skills.pphat.me/skills/MrVannet/flutter-project-structure
 # Install the published version from the catalog
 npx @pphatdev/registry@latest add skill pphatdev/skills --skill MrVannet/flutter-project-structure
 ```
+
+## Crash reports
+
+Firebase Crashlytics is on for SIT only, and only in release builds. Errors
+nobody caught are sent from
+`lib/core/crash_reporting/crash_reporting_service.dart`. Never add tokens,
+passwords or personal data to a report.
+
+To turn it on for another flavor:
+
+1. Set `crashlytics_enabled` to `true` in `lib/core/configs/<flavor>_config.json`.
+2. Android: set `mappingFileUploadEnabled = true` for the flavor in
+   `android/app/build.gradle.kts`.
+3. iOS: add `CRASHLYTICS_ENABLED = YES` to the flavor's Debug, Profile and
+   Release settings of the Runner target in Xcode.
+
+A release build of an enabled flavor uploads its symbol files to Firebase, so
+it needs internet. If you build with `--obfuscate`, upload the Dart symbols too
+with `firebase crashlytics:symbols:upload`.
 
 ## Placeholders to replace
 

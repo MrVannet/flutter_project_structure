@@ -3,6 +3,7 @@
   "root_api": "https://preprod-api.example.invalid/api/",
   "env_key": "preprod",
   "fcm_enabled": false,
+  "crashlytics_enabled": false,
   "firebase_project_id": "demoapp-d6626",
   "firebase_android_app_id": "1:788475824056:android:abe3ddb3e520a21539f14d",
   "firebase_ios_app_id": "1:788475824056:ios:3543d4c3424668af39f14d"

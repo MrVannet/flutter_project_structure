@@ -3,6 +3,7 @@
   "root_api": "https://sit-api.example.com/api/",
   "env_key": "sit",
   "fcm_enabled": true,
+  "crashlytics_enabled": true,
   "firebase_project_id": "demoapp-d6626",
   "firebase_android_app_id": "1:788475824056:android:08cc273b1b36b17c39f14d",
   "firebase_ios_app_id": "1:788475824056:ios:ffe44ffc4dbcb06339f14d"
