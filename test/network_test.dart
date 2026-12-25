@@ -20,6 +20,8 @@ import 'package:flutter_project_structure/core/storage/session_model.dart';
 import 'package:flutter_project_structure/core/utils/constants.dart';
 import 'package:flutter_project_structure/core/storage/secure_storage_service.dart';
 import 'package:flutter_project_structure/core/storage/shared_preference_service.dart';
+// PRODUCT: delete this import with the product test below.
+import 'package:flutter_project_structure/features/product/repository/product_repository.dart';
 // USER INFO: delete this import with the user info test below.
 import 'package:flutter_project_structure/features/user_info/repository/user_info_repository.dart';
 // AUTH: delete these four imports with the auth group below.
@@ -42,6 +44,7 @@ void main() {
     // What auth/refresh answers.
     var refreshStatus = 200;
     var refreshBody = '';
+    final productRequests = <String>[];
 
     setUpAll(() async {
       TestWidgetsFlutterBinding.ensureInitialized();
@@ -90,6 +93,16 @@ void main() {
           } else {
             res.statusCode = 401;
             res.write('{"message":"Token Expired!"}');
+          }
+        } else if (req.uri.path.startsWith('/api/products')) {
+          productRequests.add(req.uri.toString());
+          if (req.uri.path == '/api/products/404') {
+            res.statusCode = 404;
+            res.write('{"message":"not found"}');
+          } else if (req.uri.path == '/api/products/7') {
+            res.write('{"id":7,"title":"Seven","price":1}');
+          } else {
+            res.write('{"total":0,"products":[]}');
           }
         } else if (req.uri.path == '/api/auth/login') {
           final user = (jsonDecode(body) as Map)['username'];
@@ -294,6 +307,25 @@ void main() {
           expect(sessionEnds, before);
           expect(await SecureStorageService.getAccessToken(), 'a-old');
         });
+      });
+    });
+
+    test('products: paths, paging, encoded search and errors', () async {
+      final repository = ProductRepository();
+      expect(await repository.getProducts(limit: 10, skip: 20), isA<Success>());
+      await repository.getProducts(limit: 10, skip: 0, query: 'a&b ខ្មែរ');
+      final product = await repository.getProduct(7);
+      expect((product as Success).value.title, 'Seven');
+      final missing = await repository.getProduct(404);
+      expect((missing as Failure).error.description, 'not found');
+
+      expect(productRequests.first, '/api/products?limit=10&skip=20');
+      final search = Uri.parse(productRequests[1]);
+      expect(search.path, '/api/products/search');
+      expect(search.queryParameters, {
+        'q': 'a&b ខ្មែរ',
+        'limit': '10',
+        'skip': '0',
       });
     });
 

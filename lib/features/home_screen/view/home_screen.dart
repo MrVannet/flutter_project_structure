@@ -10,10 +10,12 @@ import '../viewmodel/home_view_model_state.dart';
 class HomeScreen extends StatelessWidget {
   const HomeScreen({
     super.key,
+    required this.onOpenProducts,
     required this.onOpenUserInfo,
     required this.onLogout,
   });
 
+  final VoidCallback onOpenProducts;
   final VoidCallback onOpenUserInfo;
   final VoidCallback onLogout;
 
@@ -36,6 +38,16 @@ class HomeScreen extends StatelessWidget {
                       style: Theme.of(context).textTheme.headlineSmall,
                     ),
                     const SizedBox(height: 24),
+                    Card(
+                      margin: EdgeInsets.zero,
+                      child: ListTile(
+                        leading: const Icon(Icons.shopping_bag_outlined),
+                        title: Text(context.tr('products')),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: onOpenProducts,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
                     Card(
                       margin: EdgeInsets.zero,
                       child: ListTile(
