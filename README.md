@@ -153,6 +153,14 @@ npx pphatdev/registry remove skill MrVannet/flutter-project-structure-skill
 
 The skill repository is public: https://github.com/MrVannet/flutter-project-structure-skill
 
+It is also published in the Agent Skills catalog:
+https://skills.pphat.me/skills/MrVannet/flutter-project-structure
+
+```bash
+# Install the published version from the catalog
+npx @pphatdev/registry@latest add skill pphatdev/skills --skill MrVannet/flutter-project-structure
+```
+
 ## Placeholders to replace
 
 - API hosts in `lib/core/configs/*_config.json`
