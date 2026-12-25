@@ -138,6 +138,21 @@ flutter test test/flavor_guard_test.dart test/network_test.dart --dart-define-fr
 
 The last command uses local servers on ports 8765 and 8766 only.
 
+## Claude skill
+
+This project follows the `flutter-project-structure` skill. Install or remove it
+with:
+
+```bash
+# Install
+npx pphatdev/registry add skill MrVannet/flutter-project-structure-skill
+
+# Remove
+npx pphatdev/registry remove skill MrVannet/flutter-project-structure-skill
+```
+
+The skill repository is private: you need access to it on GitHub.
+
 ## Placeholders to replace
 
 - API hosts in `lib/core/configs/*_config.json`
