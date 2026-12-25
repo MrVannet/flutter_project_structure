@@ -1,3 +1,5 @@
+import '../../../core/network/api_endpoints.dart';
+
 /// Login request body.
 class LoginRequest {
   final String username;
@@ -5,7 +7,11 @@ class LoginRequest {
 
   const LoginRequest({required this.username, required this.password});
 
-  Map<String, dynamic> toJson() => {'username': username, 'password': password};
+  Map<String, dynamic> toJson() => {
+    'username': username,
+    'password': password,
+    'expiresInMins': ApiEndPoint.tokenExpiresInMins,
+  };
 }
 
 /// Login response. Adjust the keys to the real API.

@@ -12,6 +12,7 @@ import 'core/crash_reporting/crash_reporting_service.dart';
 import 'core/fcm_config/fcm_service.dart';
 import 'core/fcm_config/local_notification_service.dart';
 import 'core/network/app_services.dart';
+import 'core/network/token/api_token_refresh.dart';
 import 'core/routes/config_router.dart';
 import 'core/theme/app_color.dart';
 import 'core/utils/app_globals.dart';
@@ -36,6 +37,7 @@ Future<void> mainCommon({Environment? expectedEnvironment}) async {
   await initializeDateFormatting();
   AppLanguage.init();
   AppService.onSessionExpired = _onSessionExpired;
+  AppService.tokenRefreshAdapter = ApiTokenRefresh.refresh;
   final fcm = await FcmService.initialize();
   final notifications = fcm == null
       ? null

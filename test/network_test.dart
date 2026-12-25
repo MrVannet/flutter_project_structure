@@ -14,11 +14,14 @@ import 'package:flutter_project_structure/core/network/app_services.dart';
 import 'package:flutter_project_structure/core/network/check_internet_service.dart';
 import 'package:flutter_project_structure/core/network/helper_service.dart';
 import 'package:flutter_project_structure/core/network/result.dart';
+import 'package:flutter_project_structure/core/network/token/api_token_refresh.dart';
 import 'package:flutter_project_structure/core/network/token/token_refresh_model.dart';
 import 'package:flutter_project_structure/core/storage/session_model.dart';
 import 'package:flutter_project_structure/core/utils/constants.dart';
 import 'package:flutter_project_structure/core/storage/secure_storage_service.dart';
 import 'package:flutter_project_structure/core/storage/shared_preference_service.dart';
+// USER INFO: delete this import with the user info test below.
+import 'package:flutter_project_structure/features/user_info/repository/user_info_repository.dart';
 // AUTH: delete these four imports with the auth group below.
 import 'package:flutter/material.dart';
 import 'package:flutter_project_structure/features/auth/model/auth_model.dart';
@@ -36,6 +39,9 @@ void main() {
     var replayRequests = 0;
     var writeRequests = 0;
     var always401Requests = 0;
+    // What auth/refresh answers.
+    var refreshStatus = 200;
+    var refreshBody = '';
 
     setUpAll(() async {
       TestWidgetsFlutterBinding.ensureInitialized();
@@ -73,6 +79,18 @@ void main() {
           always401Requests++;
           res.statusCode = 401;
           res.write('{"message":"expired"}');
+        } else if (req.uri.path == '/api/auth/refresh') {
+          final sent = jsonDecode(body) as Map;
+          final valid = req.method == 'POST' && sent['refreshToken'] == 'r-old';
+          res.statusCode = valid ? refreshStatus : 400;
+          res.write(refreshBody);
+        } else if (req.uri.path == '/api/auth/me') {
+          if (req.headers.value('authorization') == 'Bearer a-new') {
+            res.write('{"username":"sample","firstName":"Sample"}');
+          } else {
+            res.statusCode = 401;
+            res.write('{"message":"Token Expired!"}');
+          }
         } else if (req.uri.path == '/api/auth/login') {
           final user = (jsonDecode(body) as Map)['username'];
           if (user == 'bad') {
@@ -196,6 +214,86 @@ void main() {
         expect(result, isA<Failure<HttpResponse>>());
         expect(always401Requests, 1);
         expect(refreshCalls, 0);
+      });
+    });
+
+    group('ApiTokenRefresh', () {
+      const pair = '{"accessToken":"a-new","refreshToken":"r-new"}';
+
+      Future<TokenRefreshResult> refresh(int status, String body) {
+        refreshStatus = status;
+        refreshBody = body;
+        return ApiTokenRefresh.refresh('r-old');
+      }
+
+      test('200 with both tokens is a new pair', () async {
+        final tokens = (await refresh(200, pair) as TokenRefreshed).tokens;
+        expect(tokens.accessToken, 'a-new');
+        expect(tokens.refreshToken, 'r-new');
+      });
+
+      test('only 401 and 403 reject the session', () async {
+        for (final status in [401, 403]) {
+          expect(await refresh(status, '{}'), isA<TokenRefreshRejected>());
+        }
+        for (final status in [302, 400, 429, 500, 503]) {
+          expect(
+            await refresh(status, '{}'),
+            isA<TokenRefreshUnavailable>(),
+            reason: '$status',
+          );
+        }
+      });
+
+      test('an unusable 200 does not end the session', () async {
+        for (final body in ['{}', '[]', 'oops', '{"accessToken":"a-new"}']) {
+          expect(
+            await refresh(200, body),
+            isA<TokenRefreshUnavailable>(),
+            reason: body,
+          );
+        }
+      });
+
+      group('with user info', () {
+        setUp(() async {
+          AppService.tokenRefreshAdapter = ApiTokenRefresh.refresh;
+          await SecureStorageService.saveTokens(
+            accessToken: 'a-old',
+            refreshToken: 'r-old',
+          );
+        });
+        tearDown(() async {
+          AppService.tokenRefreshAdapter = null;
+          await SecureStorageService.clearTokens();
+        });
+
+        test('an expired token is refreshed and the user loads', () async {
+          refreshStatus = 200;
+          refreshBody = pair;
+          final result = await UserInfoRepository().getUserInfo();
+          expect((result as Success).value.fullName, 'Sample');
+          expect(await SecureStorageService.getAccessToken(), 'a-new');
+          expect(await SecureStorageService.getRefreshToken(), 'r-new');
+        });
+
+        test('a rejected refresh token ends the session', () async {
+          refreshStatus = 403;
+          refreshBody = '{"message":"Invalid refresh token"}';
+          final before = sessionEnds;
+          expect(await UserInfoRepository().getUserInfo(), isA<Failure>());
+          expect(sessionEnds, before + 1);
+          expect(await SecureStorageService.getAccessToken(), isNull);
+        });
+
+        test('a server error while refreshing keeps the session', () async {
+          refreshStatus = 500;
+          refreshBody = '{}';
+          final before = sessionEnds;
+          expect(await UserInfoRepository().getUserInfo(), isA<Failure>());
+          expect(sessionEnds, before);
+          expect(await SecureStorageService.getAccessToken(), 'a-old');
+        });
       });
     });
 
