@@ -1,0 +1,38 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "SIT",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main_sit.dart",
+      "args": [
+        "--flavor",
+        "sit",
+        "--dart-define-from-file=lib/core/configs/sit_config.json"
+      ]
+    },
+    {
+      "name": "UAT",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main_uat.dart",
+      "args": [
+        "--flavor",
+        "uat",
+        "--dart-define-from-file=lib/core/configs/uat_config.json"
+      ]
+    },
+    {
+      "name": "PREPROD",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main_preprod.dart",
+      "args": [
+        "--flavor",
+        "preprod",
+        "--dart-define-from-file=lib/core/configs/preprod_config.json"
+      ]
+    }
+  ]
+}

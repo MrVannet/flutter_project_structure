@@ -1,0 +1,162 @@
+{
+  "project_info": {
+    "project_number": "788475824056",
+    "project_id": "demoapp-d6626",
+    "storage_bucket": "demoapp-d6626.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:788475824056:android:d2c431707cb571e339f14d",
+        "android_client_info": {
+          "package_name": "com.fcmconfig.dev"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAtju_AYrsccTZu5TRrjgNhHv03ZMMWMeQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:788475824056:android:9f7f683d7999905739f14d",
+        "android_client_info": {
+          "package_name": "com.fcmconfig.mobile"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAtju_AYrsccTZu5TRrjgNhHv03ZMMWMeQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:788475824056:android:8593e53943c1ab2739f14d",
+        "android_client_info": {
+          "package_name": "com.fcmconfig.staging"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAtju_AYrsccTZu5TRrjgNhHv03ZMMWMeQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:788475824056:android:28966bf97d37936239f14d",
+        "android_client_info": {
+          "package_name": "com.fcmconfig.uat"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAtju_AYrsccTZu5TRrjgNhHv03ZMMWMeQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:788475824056:android:8df46c47bbfc9ebc39f14d",
+        "android_client_info": {
+          "package_name": "com.structure.mobile"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAtju_AYrsccTZu5TRrjgNhHv03ZMMWMeQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:788475824056:android:abe3ddb3e520a21539f14d",
+        "android_client_info": {
+          "package_name": "com.structure.preprod"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAtju_AYrsccTZu5TRrjgNhHv03ZMMWMeQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:788475824056:android:08cc273b1b36b17c39f14d",
+        "android_client_info": {
+          "package_name": "com.structure.sit"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAtju_AYrsccTZu5TRrjgNhHv03ZMMWMeQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:788475824056:android:c2779e207463ce2039f14d",
+        "android_client_info": {
+          "package_name": "com.structure.uat"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAtju_AYrsccTZu5TRrjgNhHv03ZMMWMeQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
