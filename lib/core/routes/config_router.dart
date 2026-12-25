@@ -6,6 +6,11 @@ import '../../features/auth/view/login_screen.dart';
 import '../../features/auth/viewmodel/auth_view_model_bloc.dart';
 import '../../features/home_screen/view/home_screen.dart';
 import '../../features/home_screen/viewmodel/home_view_model_cubit.dart';
+import '../../features/product/repository/product_repository.dart';
+import '../../features/product/view/product_detail_screen.dart';
+import '../../features/product/view/product_list_screen.dart';
+import '../../features/product/viewmodel/product_detail_view_model_cubit.dart';
+import '../../features/product/viewmodel/product_list_view_model_cubit.dart';
 import '../../features/splash_screen/view/splash_screen.dart';
 import '../../features/user_info/repository/user_info_repository.dart';
 import '../../features/user_info/view/user_info_screen.dart';
@@ -18,6 +23,8 @@ abstract final class AppRoutes {
   static const String home = '/';
   static const String login = '/login';
   static const String userInfo = '/user-info';
+  static const String products = '/products';
+  static String product(int id) => '$products/$id';
 }
 
 /// Composes screens without cross-feature imports in feature views.
@@ -52,6 +59,7 @@ abstract final class ConfigRouter {
             builder: (context, state) => BlocProvider(
               create: (_) => HomeViewModelCubit(),
               child: HomeScreen(
+                onOpenProducts: () => context.push(AppRoutes.products),
                 onOpenUserInfo: () => context.push(AppRoutes.userInfo),
                 onLogout: () => context.read<AuthViewModelBloc>().add(
                   AuthLogoutRequested(),
@@ -69,6 +77,31 @@ abstract final class ConfigRouter {
               create: (_) =>
                   UserInfoViewModelCubit(UserInfoRepository())..load(),
               child: const UserInfoScreen(),
+            ),
+          ),
+          GoRoute(
+            path: AppRoutes.products,
+            builder: (context, state) => BlocProvider(
+              create: (_) =>
+                  ProductListViewModelCubit(ProductRepository())..load(),
+              child: ProductListScreen(
+                onOpenProduct: (id) => context.push(AppRoutes.product(id)),
+              ),
+            ),
+          ),
+          GoRoute(
+            path: '${AppRoutes.products}/:id',
+            // A link with a broken id opens the list instead.
+            redirect: (context, state) =>
+                int.tryParse(state.pathParameters['id']!) == null
+                ? AppRoutes.products
+                : null,
+            builder: (context, state) => BlocProvider(
+              create: (_) => ProductDetailViewModelCubit(
+                ProductRepository(),
+                int.parse(state.pathParameters['id']!),
+              )..load(),
+              child: const ProductDetailScreen(),
             ),
           ),
         ],

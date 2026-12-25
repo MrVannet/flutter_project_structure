@@ -116,6 +116,9 @@ account: `emilys` / `emilyspass`. Never enter a real password there.
 | Log in | `POST auth/login` | `lib/features/auth/` |
 | Refresh the tokens | `POST auth/refresh` | `lib/core/network/token/api_token_refresh.dart` |
 | User info | `GET auth/me` | `lib/features/user_info/` |
+| Product list, 10 per page | `GET products?limit=10&skip=0` | `lib/features/product/` |
+| Search products | `GET products/search?q=phone&limit=10&skip=0` | `lib/features/product/` |
+| Product detail | `GET products/1` | `lib/features/product/` |
 
 When a request gets a 401, the app refreshes the tokens and repeats the request
 once if it is a GET. It signs the user out only when the API rejects the
@@ -133,6 +136,7 @@ lib/
 │   ├── auth/        # model, repository, view, viewmodel
 │   ├── home_screen/ # view, viewmodel
 │   ├── notification/ # push token, pushes that arrive while the app is open
+│   ├── product/     # product list with search, product detail
 │   ├── splash_screen/
 │   └── user_info/   # the signed-in user's profile
 ├── localization/    # English and Khmer text; keep the same keys in both
@@ -204,8 +208,8 @@ with `firebase crashlytics:symbols:upload`.
 - API hosts in `lib/core/configs/*_config.json`: SIT uses the DummyJSON demo API,
   the other flavors have no real host yet
 - For your own backend: the paths in `lib/core/network/api_endpoints.dart` and
-  the response keys in `lib/features/auth/`, `lib/features/user_info/` and
-  `lib/core/network/token/api_token_refresh.dart`
+  the response keys in `lib/features/auth/`, `lib/features/user_info/`,
+  `lib/features/product/` and `lib/core/network/token/api_token_refresh.dart`
 - Release signing: Android in `android/app/build.gradle.kts`, iOS team in Xcode
 - Starter Home content in `lib/features/home_screen/` and the splash icon in
   `lib/features/splash_screen/`

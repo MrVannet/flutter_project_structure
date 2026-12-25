@@ -5,9 +5,9 @@ import '../../../core/theme/app_color.dart';
 import '../../../core/theme/app_font_size.dart';
 import '../../../core/utils/extensions/context_extension.dart';
 import '../../../core/utils/helpers/date_helper.dart';
-import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_images.dart';
 import '../../../core/widgets/app_label.dart';
+import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/loading_widget.dart';
 import '../model/user_model.dart';
 import '../viewmodel/user_info_view_model_cubit.dart';
@@ -31,46 +31,15 @@ class UserInfoScreen extends StatelessWidget {
             UserInfoViewModelLoading() => LoadingWidget(
               message: context.tr('loading'),
             ),
-            UserInfoViewModelFailure(:final error) => _ErrorView(
+            UserInfoViewModelFailure(:final error) => ErrorView(
               message: error.description,
+              onRetry: context.read<UserInfoViewModelCubit>().load,
             ),
             UserInfoViewModelLoaded(:final user) => RefreshIndicator(
               onRefresh: context.read<UserInfoViewModelCubit>().load,
               child: _UserView(user: user),
             ),
           },
-        ),
-      ),
-    );
-  }
-}
-
-class _ErrorView extends StatelessWidget {
-  const _ErrorView({required this.message});
-
-  final String message;
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          children: [
-            const Icon(Icons.error_outline, size: 48, color: AppColors.error),
-            const SizedBox(height: 16),
-            AppLabel(
-              text: message,
-              fontSize: AppFontSizes.body,
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 24),
-            AppButton(
-              text: context.tr('retry'),
-              width: 200,
-              onPressed: context.read<UserInfoViewModelCubit>().load,
-            ),
-          ],
         ),
       ),
     );
