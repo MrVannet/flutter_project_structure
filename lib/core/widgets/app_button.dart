@@ -17,6 +17,7 @@ class AppButton extends StatelessWidget {
   final FontWeight fontWeight;
   final Color? borderColor;
   final double elevation;
+  final List<BoxShadow>? boxShadow;
   final Widget? icon;
   final double spacing;
   final bool isLoading;
@@ -34,6 +35,7 @@ class AppButton extends StatelessWidget {
     this.fontWeight = FontWeight.w500,
     this.borderColor,
     this.elevation = 0,
+    this.boxShadow,
     this.icon,
     this.spacing = 8,
     this.isLoading = false,
@@ -41,44 +43,54 @@ class AppButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: width,
-      height: height,
-      child: MaterialButton(
-        onPressed: isLoading ? null : onPressed,
-        elevation: elevation,
-        color: backgroundColor,
-        disabledColor: backgroundColor.withValues(alpha: 0.5),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(borderRadius),
-          side: borderColor != null
-              ? BorderSide(color: borderColor!)
-              : BorderSide.none,
-        ),
-        child: isLoading
-            ? SizedBox(
-                width: 20,
-                height: 20,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  color: textColor,
-                ),
-              )
-            : Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (icon != null) ...[icon!, SizedBox(width: spacing)],
-                  Text(
-                    text,
-                    style: TextStyle(
-                      color: textColor,
-                      fontSize: fontSize,
-                      fontWeight: fontWeight,
-                    ),
+    final enabled = !isLoading && onPressed != null;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(borderRadius),
+        boxShadow: enabled ? boxShadow : null,
+      ),
+      child: SizedBox(
+        width: width,
+        height: height,
+        child: MaterialButton(
+          onPressed: isLoading ? null : onPressed,
+          elevation: elevation,
+          focusElevation: elevation,
+          hoverElevation: elevation,
+          highlightElevation: elevation,
+          color: backgroundColor,
+          disabledColor: backgroundColor.withValues(alpha: 0.5),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(borderRadius),
+            side: borderColor != null
+                ? BorderSide(color: borderColor!)
+                : BorderSide.none,
+          ),
+          child: isLoading
+              ? SizedBox(
+                  width: 20,
+                  height: 20,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: textColor,
                   ),
-                ],
-              ),
+                )
+              : Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (icon != null) ...[icon!, SizedBox(width: spacing)],
+                    Text(
+                      text,
+                      style: TextStyle(
+                        color: textColor,
+                        fontSize: fontSize,
+                        fontWeight: fontWeight,
+                      ),
+                    ),
+                  ],
+                ),
+        ),
       ),
     );
   }

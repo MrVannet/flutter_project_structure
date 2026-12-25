@@ -1,4 +1,5 @@
 class AppFontSizes {
+  static const double headline = 28.0;
   static const double titleLarge = 24.0;
   static const double titleMedium = 20.0;
   static const double titleSmall = 18.0;

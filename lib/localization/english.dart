@@ -10,8 +10,13 @@ const Map<String, String> trEN = {
   'setting': 'Setting',
   'loading': 'Loading',
   'login': 'Login',
+  'login_subtitle': 'Welcome back! Enter your credentials to continue.',
   'username': 'Username',
+  'username_hint': 'Enter your username',
   'password': 'Password',
+  'password_hint': 'Enter your password',
+  'show_password': 'Show password',
+  'hide_password': 'Hide password',
   'login_success': 'Login successful',
   'search_hint': 'Search...',
   // User info
