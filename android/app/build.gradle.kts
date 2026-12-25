@@ -1,7 +1,11 @@
+import com.google.firebase.crashlytics.buildtools.gradle.CrashlyticsExtension
+
 plugins {
     id("com.android.application")
     // Reads src/<flavor>/google-services.json.
     id("com.google.gms.google-services")
+    // Adds the build ID Crashlytics needs to start, in every flavor.
+    id("com.google.firebase.crashlytics")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
@@ -36,22 +40,27 @@ android {
 
     // App labels are defined in app/src/<flavor>/res/values/strings.xml.
     flavorDimensions += "environment"
+    // Release builds upload their R8 mapping only where crashlytics_enabled is true.
     productFlavors {
         create("sit") {
             dimension = "environment"
             applicationId = "com.structure.sit"
+            configure<CrashlyticsExtension> { mappingFileUploadEnabled = true }
         }
         create("uat") {
             dimension = "environment"
             applicationId = "com.structure.uat"
+            configure<CrashlyticsExtension> { mappingFileUploadEnabled = false }
         }
         create("preprod") {
             dimension = "environment"
             applicationId = "com.structure.preprod"
+            configure<CrashlyticsExtension> { mappingFileUploadEnabled = false }
         }
         create("production") {
             dimension = "environment"
             applicationId = "com.structure.mobile"
+            configure<CrashlyticsExtension> { mappingFileUploadEnabled = false }
         }
     }
 

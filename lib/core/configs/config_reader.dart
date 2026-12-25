@@ -15,6 +15,9 @@ abstract class ConfigReader {
   static const String _envKey = String.fromEnvironment('env_key');
 
   static const bool fcmEnabled = bool.fromEnvironment('fcm_enabled');
+  static const bool crashlyticsEnabled = bool.fromEnvironment(
+    'crashlytics_enabled',
+  );
   static const String firebaseProjectId = String.fromEnvironment(
     'firebase_project_id',
   );
@@ -53,7 +56,8 @@ abstract class ConfigReader {
     if ((expectedEnvironment != null ||
             appFlavor != null ||
             selected == Environment.production ||
-            fcmEnabled) &&
+            fcmEnabled ||
+            crashlyticsEnabled) &&
         appFlavor !=
             selected.nativeFlavorFor(
               android:

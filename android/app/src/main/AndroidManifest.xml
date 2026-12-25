@@ -37,6 +37,10 @@
         <meta-data
             android:name="firebase_messaging_auto_init_enabled"
             android:value="false" />
+        <!-- Crash reports stay off until CrashReportingService turns them on. -->
+        <meta-data
+            android:name="firebase_crashlytics_collection_enabled"
+            android:value="false" />
         <!-- Pushes shown by Firebase in the background. Keep both equal to the
              values in LocalNotificationService. -->
         <meta-data

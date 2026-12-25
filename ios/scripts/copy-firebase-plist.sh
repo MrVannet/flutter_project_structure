@@ -1,5 +1,6 @@
 #!/bin/sh
-# Called by the "Copy Firebase config" build phase when FCM_ENABLED = YES.
+# Called by the "Copy Firebase config" build phase when FCM_ENABLED or
+# CRASHLYTICS_ENABLED = YES.
 set -eu
 case "${APP_ENVIRONMENT:-}" in
     prod) expected="Runner/Config/GoogleService-Info-PROD.plist" ;;
