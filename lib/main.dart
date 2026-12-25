@@ -115,6 +115,7 @@ class _MyAppState extends State<MyApp> {
             onTokenRefresh: widget.notifications?.onTokenChanged,
           ),
         );
+        unawaited(widget.fcm!.printTokenForTesting());
       }
     });
     // Ends when the cubit is closed in dispose().

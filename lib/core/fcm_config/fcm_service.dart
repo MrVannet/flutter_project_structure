@@ -75,6 +75,19 @@ class FcmService {
     return _messaging.getToken();
   }
 
+  /// Prints the token to the console for test pushes. Only in debug builds of
+  /// SIT: anyone with a token may be able to send to the device.
+  Future<void> printTokenForTesting() async {
+    if (!kDebugMode || ConfigReader.env != Environment.sit) return;
+    try {
+      // Works before sign-in and, on Android, without permission.
+      final token = await _messaging.getToken();
+      debugPrint('FCM token (SIT debug): $token');
+    } catch (_) {
+      debugPrint('FCM token (SIT debug): not available yet');
+    }
+  }
+
   /// The app supplies callbacks from its real backend/payload contract.
   /// Default callbacks are inert; never display arbitrary payload content.
   Future<void> start({
