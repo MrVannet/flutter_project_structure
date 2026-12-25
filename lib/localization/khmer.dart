@@ -10,8 +10,14 @@ const Map<String, String> trKM = {
   'setting': 'ការកំណត់',
   'loading': 'កំពុងផ្ទុក',
   'login': 'ចូលគណនី',
+  'login_subtitle':
+      'សូមស្វាគមន៍ការត្រឡប់មកវិញ! បញ្ចូលព័ត៌មានគណនីរបស់អ្នកដើម្បីបន្ត។',
   'username': 'ឈ្មោះអ្នកប្រើ',
+  'username_hint': 'បញ្ចូលឈ្មោះអ្នកប្រើរបស់អ្នក',
   'password': 'ពាក្យសម្ងាត់',
+  'password_hint': 'បញ្ចូលពាក្យសម្ងាត់របស់អ្នក',
+  'show_password': 'បង្ហាញពាក្យសម្ងាត់',
+  'hide_password': 'លាក់ពាក្យសម្ងាត់',
   'login_success': 'ចូលគណនីដោយជោគជ័យ',
   'search_hint': 'ស្វែងរក...',
   // User info
