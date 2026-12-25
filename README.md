@@ -106,6 +106,24 @@ Login, logout and an expired session only save or clear the tokens. The
 redirect in `lib/core/routes/config_router.dart` changes the screen, so do not
 navigate after them yourself.
 
+## API
+
+SIT uses https://dummyjson.com, a public demo API. Sign in with its demo
+account: `emilys` / `emilyspass`. Never enter a real password there.
+
+| Call | Endpoint | Used by |
+|---|---|---|
+| Log in | `POST auth/login` | `lib/features/auth/` |
+| Refresh the tokens | `POST auth/refresh` | `lib/core/network/token/api_token_refresh.dart` |
+| User info | `GET auth/me` | `lib/features/user_info/` |
+
+When a request gets a 401, the app refreshes the tokens and repeats the request
+once if it is a GET. It signs the user out only when the API rejects the
+refresh token (401 or 403), not on a network or server error.
+
+`auth/me` also returns the password, bank card and similar data. The user model
+leaves them out on purpose.
+
 ## Folder structure
 
 ```text
@@ -115,7 +133,8 @@ lib/
 │   ├── auth/        # model, repository, view, viewmodel
 │   ├── home_screen/ # view, viewmodel
 │   ├── notification/ # push token, pushes that arrive while the app is open
-│   └── splash_screen/
+│   ├── splash_screen/
+│   └── user_info/   # the signed-in user's profile
 ├── localization/    # English and Khmer text; keep the same keys in both
 ├── shared/          # code reused by several features (pagination)
 ├── main.dart        # shared startup
@@ -182,14 +201,14 @@ with `firebase crashlytics:symbols:upload`.
 
 ## Placeholders to replace
 
-- API hosts in `lib/core/configs/*_config.json`
-- Login endpoint in `lib/core/network/api_endpoints.dart` and the response keys
-  in `lib/features/auth/`
+- API hosts in `lib/core/configs/*_config.json`: SIT uses the DummyJSON demo API,
+  the other flavors have no real host yet
+- For your own backend: the paths in `lib/core/network/api_endpoints.dart` and
+  the response keys in `lib/features/auth/`, `lib/features/user_info/` and
+  `lib/core/network/token/api_token_refresh.dart`
 - Release signing: Android in `android/app/build.gradle.kts`, iOS team in Xcode
 - Starter Home content in `lib/features/home_screen/` and the splash icon in
   `lib/features/splash_screen/`
-- Token refresh: assign `AppService.tokenRefreshAdapter` in `lib/main.dart`.
-  Until then, a 401 signs the user out.
 - Push notifications: on for SIT only (`fcm_enabled: true`). After sign-in the
   app asks for permission and gets the device token. Connect
   `lib/features/notification/repository/notification_repository.dart` to the

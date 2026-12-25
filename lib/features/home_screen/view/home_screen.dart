@@ -6,10 +6,15 @@ import '../viewmodel/home_view_model_cubit.dart';
 import '../viewmodel/home_view_model_state.dart';
 
 /// A reusable local landing screen, not an invented business dashboard.
-/// Route composition provides the existing auth logout action.
+/// Route composition provides the navigation and logout actions.
 class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key, required this.onLogout});
+  const HomeScreen({
+    super.key,
+    required this.onOpenUserInfo,
+    required this.onLogout,
+  });
 
+  final VoidCallback onOpenUserInfo;
   final VoidCallback onLogout;
 
   @override
@@ -29,6 +34,16 @@ class HomeScreen extends StatelessWidget {
                     Text(
                       context.tr('welcome'),
                       style: Theme.of(context).textTheme.headlineSmall,
+                    ),
+                    const SizedBox(height: 24),
+                    Card(
+                      margin: EdgeInsets.zero,
+                      child: ListTile(
+                        leading: const Icon(Icons.person_outline),
+                        title: Text(context.tr('user_info')),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: onOpenUserInfo,
+                      ),
                     ),
                     const SizedBox(height: 24),
                     Text(

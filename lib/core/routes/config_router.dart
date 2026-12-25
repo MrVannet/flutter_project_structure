@@ -7,6 +7,9 @@ import '../../features/auth/viewmodel/auth_view_model_bloc.dart';
 import '../../features/home_screen/view/home_screen.dart';
 import '../../features/home_screen/viewmodel/home_view_model_cubit.dart';
 import '../../features/splash_screen/view/splash_screen.dart';
+import '../../features/user_info/repository/user_info_repository.dart';
+import '../../features/user_info/view/user_info_screen.dart';
+import '../../features/user_info/viewmodel/user_info_view_model_cubit.dart';
 import '../storage/secure_storage_service.dart';
 import '../utils/app_globals.dart';
 
@@ -14,6 +17,7 @@ abstract final class AppRoutes {
   static const String splash = '/splash';
   static const String home = '/';
   static const String login = '/login';
+  static const String userInfo = '/user-info';
 }
 
 /// Composes screens without cross-feature imports in feature views.
@@ -48,6 +52,7 @@ abstract final class ConfigRouter {
             builder: (context, state) => BlocProvider(
               create: (_) => HomeViewModelCubit(),
               child: HomeScreen(
+                onOpenUserInfo: () => context.push(AppRoutes.userInfo),
                 onLogout: () => context.read<AuthViewModelBloc>().add(
                   AuthLogoutRequested(),
                 ),
@@ -57,6 +62,14 @@ abstract final class ConfigRouter {
           GoRoute(
             path: AppRoutes.login,
             builder: (context, state) => const LoginScreen(),
+          ),
+          GoRoute(
+            path: AppRoutes.userInfo,
+            builder: (context, state) => BlocProvider(
+              create: (_) =>
+                  UserInfoViewModelCubit(UserInfoRepository())..load(),
+              child: const UserInfoScreen(),
+            ),
           ),
         ],
       );
