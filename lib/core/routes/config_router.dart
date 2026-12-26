@@ -16,8 +16,8 @@ import '../../features/splash_screen/view/splash_screen.dart';
 import '../../features/user_info/repository/user_info_repository.dart';
 import '../../features/user_info/view/user_info_screen.dart';
 import '../../features/user_info/viewmodel/user_info_view_model_cubit.dart';
-import '../analytics/analytics_service.dart';
-import '../crash_reporting/current_screen.dart';
+import '../fcm_services/analytics/analytics_service.dart';
+import '../fcm_services/crash_reporting/current_screen.dart';
 import '../storage/secure_storage_service.dart';
 import '../utils/app_globals.dart';
 

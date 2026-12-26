@@ -4,9 +4,9 @@ import 'package:dio/dio.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/foundation.dart';
 
-import '../configs/config_reader.dart';
-import '../configs/firebase_setup.dart';
-import '../utils/helpers/endpoint_helper.dart';
+import '../../configs/config_reader.dart';
+import '../../configs/firebase_setup.dart';
+import '../../utils/helpers/endpoint_helper.dart';
 
 /// Sends uncaught errors and failed API calls to Firebase Crashlytics when `crashlytics_enabled` is
 /// true. Only release builds report, so development errors stay local.

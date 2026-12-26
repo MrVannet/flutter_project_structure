@@ -188,7 +188,7 @@ npx @pphatdev/registry@latest add skill pphatdev/skills --skill MrVannet/flutter
 
 Firebase Crashlytics is on for SIT only, and only in release builds. Errors
 nobody caught are sent from
-`lib/core/crash_reporting/crash_reporting_service.dart`. Never add tokens,
+`lib/core/fcm_services/crash_reporting/crash_reporting_service.dart`. Never add tokens,
 passwords or personal data to a report.
 
 Failed API calls are reported too, as non-fatal errors with the endpoint and the
@@ -226,7 +226,7 @@ Firebase collects by itself (such as first open and session start):
 | `login` | A login succeeds | `password` as the method |
 | `view_item` | A product is opened from the list | The product ID |
 
-Add events in `lib/core/analytics/analytics_service.dart`. Never send names,
+Add events in `lib/core/fcm_services/analytics/analytics_service.dart`. Never send names,
 email addresses, usernames, tokens or text the user typed. Advertising IDs and
 ad personalization are off.
 
@@ -249,7 +249,7 @@ adb shell setprop debug.firebase.analytics.app .none.
 
 Firebase Performance Monitoring is on for SIT only, and only in release builds.
 It measures app start by itself. Every call made with `AppService`, and the token
-refresh, is timed in `lib/core/performance/performance_service.dart`: endpoint,
+refresh, is timed in `lib/core/fcm_services/performance/performance_service.dart`: endpoint,
 time, status code and size. Queries are left out and IDs become `id`, so all
 products share `products/id`. Calls without an answer, such as timeouts, are not
 timed; find them in the crash reports.

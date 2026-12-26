@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_project_structure/core/configs/config_reader.dart';
 import 'package:flutter_project_structure/core/configs/environment.dart';
-import 'package:flutter_project_structure/core/fcm_config/fcm_service.dart';
+import 'package:flutter_project_structure/core/fcm_services/fcm_config/fcm_service.dart';
 
 void main() {
   const hasFixture = String.fromEnvironment('env_key') == 'sit';
