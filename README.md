@@ -131,7 +131,7 @@ leaves them out on purpose.
 
 ```text
 lib/
-├── core/            # configs, network, routes, storage, theme, utils, widgets, FCM, crash reports
+├── core/            # configs, network, routes, storage, theme, utils, widgets, FCM, crash reports, analytics, performance
 ├── features/        # one folder per feature
 │   ├── auth/        # model, repository, view, viewmodel
 │   ├── home_screen/ # view, viewmodel
@@ -191,6 +191,18 @@ nobody caught are sent from
 `lib/core/crash_reporting/crash_reporting_service.dart`. Never add tokens,
 passwords or personal data to a report.
 
+Failed API calls are reported too, as non-fatal errors with the endpoint and the
+screen, for example `API error: GET products/{id} -> 500, screen product_detail`.
+Each endpoint is one issue. Reported are server errors (500 and above),
+timeouts, an unreachable server and responses the app cannot use. A wrong
+password, an expired session, other 4xx answers and no internet are not. IDs,
+queries and response content are left out. In the console, set the event type
+filter to **Non-fatals**. The phone sends these reports when the app is next
+opened.
+
+In a new repository, return `service.unusable(response)` when a successful
+response does not have the expected content.
+
 To turn it on for another flavor:
 
 1. Set `crashlytics_enabled` to `true` in `lib/core/configs/<flavor>_config.json`.
@@ -202,6 +214,49 @@ To turn it on for another flavor:
 A release build of an enabled flavor uploads its symbol files to Firebase, so
 it needs internet. If you build with `--obfuscate`, upload the Dart symbols too
 with `firebase crashlytics:symbols:upload`.
+
+## Analytics
+
+Google Analytics for Firebase is on for SIT only. It counts these, besides what
+Firebase collects by itself (such as first open and session start):
+
+| Event | When | Sent with it |
+|---|---|---|
+| `screen_view` | A screen opens | The route `name` in `lib/core/routes/config_router.dart` |
+| `login` | A login succeeds | `password` as the method |
+| `view_item` | A product is opened from the list | The product ID |
+
+Add events in `lib/core/analytics/analytics_service.dart`. Never send names,
+email addresses, usernames, tokens or text the user typed. Advertising IDs and
+ad personalization are off.
+
+To turn it on for another flavor, set `analytics_enabled` to `true` in
+`lib/core/configs/<flavor>_config.json`. Outside SIT only release builds are
+counted. Before you publish, declare the collection in the privacy policy, the
+Google Play Data safety form and App Store privacy details.
+
+To see events at once in Firebase console > Analytics > DebugView, connect an
+Android device and run:
+
+```bash
+adb shell setprop debug.firebase.analytics.app com.structure.sit
+
+# Stop it again
+adb shell setprop debug.firebase.analytics.app .none.
+```
+
+## Performance
+
+Firebase Performance Monitoring is on for SIT only, and only in release builds.
+It measures app start by itself. Every call made with `AppService`, and the token
+refresh, is timed in `lib/core/performance/performance_service.dart`: endpoint,
+time, status code and size. Queries are left out and IDs become `id`, so all
+products share `products/id`. Calls without an answer, such as timeouts, are not
+timed; find them in the crash reports.
+
+See the results in Firebase console > Performance > Network requests. To turn it
+on for another flavor, set `performance_enabled` to `true` in
+`lib/core/configs/<flavor>_config.json`.
 
 ## Placeholders to replace
 

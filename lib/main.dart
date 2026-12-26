@@ -6,6 +6,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
+import 'core/analytics/analytics_service.dart';
 import 'core/configs/config_reader.dart';
 import 'core/configs/environment.dart';
 import 'core/crash_reporting/crash_reporting_service.dart';
@@ -13,6 +14,7 @@ import 'core/fcm_config/fcm_service.dart';
 import 'core/fcm_config/local_notification_service.dart';
 import 'core/network/app_services.dart';
 import 'core/network/token/api_token_refresh.dart';
+import 'core/performance/performance_service.dart';
 import 'core/routes/config_router.dart';
 import 'core/theme/app_color.dart';
 import 'core/utils/app_globals.dart';
@@ -33,6 +35,8 @@ Future<void> mainCommon({Environment? expectedEnvironment}) async {
   WidgetsFlutterBinding.ensureInitialized();
   ConfigReader.initialize(expectedEnvironment: expectedEnvironment);
   await CrashReportingService.initialize();
+  await AnalyticsService.initialize();
+  await PerformanceService.initialize();
   await SharedPreferenceService.init();
   await initializeDateFormatting();
   AppLanguage.init();
@@ -102,7 +106,10 @@ class _MyAppState extends State<MyApp> {
     _splash = SplashViewModelCubit(
       initialize: widget.initializeSession ?? SecureStorageService.init,
     );
-    _router = ConfigRouter.createRouter(startupReady: _startupReady);
+    _router = ConfigRouter.createRouter(
+      startupReady: _startupReady,
+      observers: AnalyticsService.navigatorObservers,
+    );
     _startupSubscription = _splash.stream.listen((state) {
       if (!mounted) return;
       _startupReady.value = state == SplashViewModelState.ready;

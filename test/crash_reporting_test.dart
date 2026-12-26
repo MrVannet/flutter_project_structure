@@ -37,6 +37,32 @@ void main() {
     );
   });
 
+  test('API errors have endpoint and screen, one issue per endpoint', () {
+    final sent = <(String, String)>[];
+    addTearDown(() => CrashReportingService.apiReporter = null);
+    void report(String endPoint) => CrashReportingService.reportApiError(
+      method: 'get',
+      endPoint: endPoint,
+      error: '500',
+      screen: 'products',
+    );
+    report('products'); // off: nothing happens
+    CrashReportingService.apiReporter = (error, stack) async {
+      sent.add((error, '$stack'));
+      throw Exception('offline');
+    };
+    report('products?q=secret');
+    report('products/7');
+    report('users/8f14e45f-ceea-467f-a8e2-0c1d2e3f4a5b/orders');
+    expect(sent.map((e) => e.$1), [
+      'API error: GET products -> 500, screen products',
+      'API error: GET products/{id} -> 500, screen products',
+      'API error: GET users/{id}/orders -> 500, screen products',
+    ]);
+    expect(sent.map((e) => e.$2).toSet(), hasLength(3));
+    expect(sent.join(), isNot(contains('secret')));
+  });
+
   test('reports framework and async errors, and survives a failed report', () {
     final oldFlutter = FlutterError.onError;
     final oldPlatform = PlatformDispatcher.instance.onError;

@@ -4,6 +4,8 @@
   "env_key": "production",
   "fcm_enabled": false,
   "crashlytics_enabled": false,
+  "analytics_enabled": false,
+  "performance_enabled": false,
   "firebase_project_id": "demoapp-d6626",
   "firebase_android_app_id": "1:788475824056:android:8df46c47bbfc9ebc39f14d",
   "firebase_ios_app_id": "1:788475824056:ios:ad9cc7ae3fd9235f39f14d"

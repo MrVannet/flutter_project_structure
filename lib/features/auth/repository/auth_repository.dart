@@ -12,12 +12,13 @@ import '../model/auth_model.dart';
 /// Authentication data access. Calls [AppService] and maps the response.
 class AuthRepository {
   Future<Result<AuthModel>> login(LoginRequest request) async {
-    final result = await AppService(
+    final service = AppService(
       httpMethods: HttpMethods.post,
       endPoint: ApiEndPoint.login,
       data: request.toJson(),
       authenticated: false,
-    ).send();
+    );
+    final result = await service.send();
 
     switch (result) {
       case Failure(:final error):
@@ -29,13 +30,7 @@ class AuthRepository {
             : null;
         // A 2xx without an access token is not a login: save nothing.
         if (auth == null || !auth.isValid) {
-          return Failure(
-            NetworkErrorModel(
-              title: Constants.unknownError,
-              description: Constants.somethingWentWrong,
-              statusCode: success.response.statusCode ?? Constants.codeUnknown,
-            ),
-          );
+          return service.unusable(success);
         }
         try {
           await SecureStorageService.saveTokens(

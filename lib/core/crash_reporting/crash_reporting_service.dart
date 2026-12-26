@@ -6,10 +6,13 @@ import 'package:flutter/foundation.dart';
 
 import '../configs/config_reader.dart';
 import '../configs/firebase_setup.dart';
+import '../utils/helpers/endpoint_helper.dart';
 
-/// Sends uncaught errors to Firebase Crashlytics when `crashlytics_enabled` is
+/// Sends uncaught errors and failed API calls to Firebase Crashlytics when `crashlytics_enabled` is
 /// true. Only release builds report, so development errors stay local.
 abstract class CrashReportingService {
+  static Future<void> Function(String error, StackTrace stack)? _reportApi;
+
   /// Call right after `ConfigReader.initialize()`, before other startup work.
   static Future<void> initialize() async {
     if (!ConfigReader.crashlyticsEnabled) return;
@@ -19,6 +22,8 @@ abstract class CrashReportingService {
     // The device remembers this value, so debug builds must turn it off again.
     await crashlytics.setCrashlyticsCollectionEnabled(kReleaseMode);
     if (!kReleaseMode) return;
+    _reportApi = (error, stack) =>
+        crashlytics.recordError(error, stack, printDetails: false);
     installHandlers(
       (error, stack) => crashlytics.recordError(
         error,
@@ -28,6 +33,36 @@ abstract class CrashReportingService {
       ),
     );
   }
+
+  /// Reports a failed API call as a non-fatal error, for example
+  /// `API error: GET products/{id} -> 500, screen product_detail`.
+  ///
+  /// [error] must be a short fixed text or a status code: never a response
+  /// body, a query or anything the user typed.
+  static void reportApiError({
+    required String method,
+    required String endPoint,
+    required String error,
+    required String? screen,
+  }) {
+    final report = _reportApi;
+    if (report == null) return;
+    final call =
+        '${method.toUpperCase()} ${EndpointHelper.withoutIds(endPoint)}';
+    unawaited(
+      report(
+        'API error: $call -> $error, screen ${screen ?? 'unknown'}',
+        // Crashlytics groups by stack trace. The real one is the same for every
+        // call, so this one gives each endpoint its own issue.
+        StackTrace.fromString('#0      $call (package:api/api.dart:1:1)'),
+      ).catchError((_) {}),
+    );
+  }
+
+  @visibleForTesting
+  static set apiReporter(
+    Future<void> Function(String error, StackTrace stack)? reporter,
+  ) => _reportApi = reporter;
 
   /// Catches errors from the Flutter framework and uncaught async errors.
   @visibleForTesting
