@@ -1,6 +1,9 @@
 import 'package:dio/dio.dart';
 
 import '../../configs/config_reader.dart';
+import '../../crash_reporting/crash_reporting_service.dart';
+import '../../crash_reporting/current_screen.dart';
+import '../../performance/performance_service.dart';
 import '../../storage/session_model.dart';
 import '../api_endpoints.dart';
 import 'token_refresh_model.dart';
@@ -22,28 +25,40 @@ abstract final class ApiTokenRefresh {
 
   static Future<TokenRefreshResult> refresh(String refreshToken) async {
     try {
-      final response = await _dio.post<dynamic>(
-        ConfigReader.rootApi() + ApiEndPoint.refreshToken,
-        data: {
-          'refreshToken': refreshToken,
-          'expiresInMins': ApiEndPoint.tokenExpiresInMins,
-        },
+      final response = await PerformanceService.measure(
+        method: 'post',
+        endPoint: ApiEndPoint.refreshToken,
+        request: () => _dio.post<dynamic>(
+          ConfigReader.rootApi() + ApiEndPoint.refreshToken,
+          data: {
+            'refreshToken': refreshToken,
+            'expiresInMins': ApiEndPoint.tokenExpiresInMins,
+          },
+        ),
       );
       final body = response.data;
-      if (body is! Map<String, dynamic>) return const TokenRefreshUnavailable();
-      final access = body['accessToken'];
-      final next = body['refreshToken'];
+      final access = body is Map<String, dynamic> ? body['accessToken'] : null;
+      final next = body is Map<String, dynamic> ? body['refreshToken'] : null;
       // The API replaces both tokens, so a missing one is not a usable answer.
       if (access is! String || next is! String) {
+        _report('unexpected response');
         return const TokenRefreshUnavailable();
       }
       return TokenRefreshed(TokenPair(accessToken: access, refreshToken: next));
     } on DioException catch (e) {
       // 403: invalid or expired refresh token. 401: no refresh token.
       final code = e.response?.statusCode;
+      if (code != null && code >= 500) _report('$code');
       return code == 401 || code == 403
           ? const TokenRefreshRejected()
           : const TokenRefreshUnavailable();
     }
   }
+
+  static void _report(String error) => CrashReportingService.reportApiError(
+    method: 'post',
+    endPoint: ApiEndPoint.refreshToken,
+    error: error,
+    screen: CurrentScreen.name,
+  );
 }

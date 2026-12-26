@@ -3,6 +3,9 @@ import 'package:dio/dio.dart';
 import '../storage/secure_storage_service.dart';
 import '../storage/session_model.dart';
 import '../configs/config_reader.dart';
+import '../crash_reporting/crash_reporting_service.dart';
+import '../crash_reporting/current_screen.dart';
+import '../performance/performance_service.dart';
 import '../utils/constants.dart';
 import '../utils/helpers/app_logger.dart';
 import 'check_internet_service.dart';
@@ -49,6 +52,9 @@ class AppService {
   /// (login, register, forgot password): a stale token must not be sent,
   /// and their 401 (wrong password) must not end a session.
   final bool authenticated;
+
+  /// The screen that started the request; the user may leave it meanwhile.
+  final String? _screen = CurrentScreen.name;
 
   AppService({
     required this.httpMethods,
@@ -102,9 +108,21 @@ class AppService {
     } on DioException catch (e) {
       AppLogger.log('[$method] -> ${e.type} ${e.response?.statusCode}');
       final response = e.response;
-      if (response != null) return Failure(_errorFromResponse(response));
+      if (response != null) {
+        final code = response.statusCode ?? 0;
+        if (code >= 500) _report('$code');
+        return Failure(_errorFromResponse(response));
+      }
       if (_isConnectionFailure(e.type)) {
-        return Failure(await _connectionError(e.type));
+        final error = await _connectionError(e.type);
+        if (e.error is FormatException) {
+          _report('unreadable response');
+        } else if (error.statusCode == Constants.codeTimeout) {
+          _report('timeout');
+        } else if (error.statusCode == Constants.codeServerUnavailable) {
+          _report('server unavailable');
+        }
+        return Failure(error);
       }
       return Failure(_unknownError());
     } catch (_) {
@@ -114,6 +132,26 @@ class AppService {
     }
   }
 
+  /// For a repository that cannot use a 2xx [response]: reports it and gives
+  /// the failure to return.
+  Failure<T> unusable<T>(HttpResponse response) {
+    _report('unexpected response');
+    return Failure(
+      NetworkErrorModel(
+        title: Constants.unknownError,
+        description: Constants.somethingWentWrong,
+        statusCode: response.response.statusCode ?? Constants.codeUnknown,
+      ),
+    );
+  }
+
+  void _report(String error) => CrashReportingService.reportApiError(
+    method: httpMethods.name,
+    endPoint: endPoint,
+    error: error,
+    screen: _screen,
+  );
+
   Future<Response<dynamic>> _request(String url, SessionSnapshot? session) {
     final headers = <String, dynamic>{'Accept': 'application/json'};
     if (session != null) {
@@ -122,15 +160,19 @@ class AppService {
     if (formData == null && data != null) {
       headers['Content-Type'] = 'application/json';
     }
-    return _dio.request<dynamic>(
-      url,
-      data: httpMethods == HttpMethods.get ? null : formData ?? data,
-      queryParameters: queryParameters,
-      options: Options(
-        method: httpMethods.name.toUpperCase(),
-        headers: headers,
-        // Do not forward credentials across a redirect.
-        followRedirects: session == null,
+    return PerformanceService.measure(
+      method: httpMethods.name,
+      endPoint: endPoint,
+      request: () => _dio.request<dynamic>(
+        url,
+        data: httpMethods == HttpMethods.get ? null : formData ?? data,
+        queryParameters: queryParameters,
+        options: Options(
+          method: httpMethods.name.toUpperCase(),
+          headers: headers,
+          // Do not forward credentials across a redirect.
+          followRedirects: session == null,
+        ),
       ),
     );
   }

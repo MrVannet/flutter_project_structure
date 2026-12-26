@@ -13,6 +13,10 @@ Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   // Add an approved, bounded data task here only if required.
 }
 
+/// Uses the FCM token API, which Firebase has deprecated. Its replacement,
+/// `register()` and `onRegistered`, gives a Firebase Installation ID instead of
+/// a token, needs a native setting on Android and iOS, and turns `getToken()`
+/// off. Switch only when the backend sends to installation IDs.
 class FcmService {
   final FirebaseMessaging _messaging;
   final String _flavor;
@@ -54,6 +58,7 @@ class FcmService {
         await _messaging.getAPNSToken() == null) {
       return null;
     }
+    // ignore: deprecated_member_use
     return _messaging.getToken();
   }
 
@@ -63,6 +68,7 @@ class FcmService {
     if (!kDebugMode || ConfigReader.env != Environment.sit) return;
     try {
       // Works before sign-in and, on Android, without permission.
+      // ignore: deprecated_member_use
       final token = await _messaging.getToken();
       debugPrint('FCM token (SIT debug): $token');
     } catch (_) {
@@ -95,6 +101,7 @@ class FcmService {
         FirebaseMessaging.onMessageOpenedApp.listen(queue, onError: failed),
       );
       _subscriptions.add(
+        // ignore: deprecated_member_use
         _messaging.onTokenRefresh.listen(
           (token) => onTokenRefresh?.call(token),
           onError: failed,

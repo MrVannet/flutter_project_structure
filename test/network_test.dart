@@ -6,16 +6,19 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:firebase_performance/firebase_performance.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_project_structure/core/configs/config_reader.dart';
+import 'package:flutter_project_structure/core/crash_reporting/crash_reporting_service.dart';
 import 'package:flutter_project_structure/core/network/app_services.dart';
 import 'package:flutter_project_structure/core/network/check_internet_service.dart';
 import 'package:flutter_project_structure/core/network/helper_service.dart';
 import 'package:flutter_project_structure/core/network/result.dart';
 import 'package:flutter_project_structure/core/network/token/api_token_refresh.dart';
 import 'package:flutter_project_structure/core/network/token/token_refresh_model.dart';
+import 'package:flutter_project_structure/core/performance/performance_service.dart';
 import 'package:flutter_project_structure/core/storage/session_model.dart';
 import 'package:flutter_project_structure/core/utils/constants.dart';
 import 'package:flutter_project_structure/core/storage/secure_storage_service.dart';
@@ -33,6 +36,33 @@ import 'package:flutter_project_structure/main.dart' as app;
 const _hasConfig = bool.hasEnvironment('root_api');
 const _needsConfig = 'Run with --dart-define-from-file=test/test_config.json';
 
+/// Keeps what would be sent to Firebase Performance.
+class _FakeMetric implements HttpMetric {
+  _FakeMetric(this.call, {this.broken = false});
+
+  final String call;
+  final bool broken;
+  bool stopped = false;
+
+  @override
+  int? httpResponseCode;
+  @override
+  int? responsePayloadSize;
+  @override
+  String? responseContentType;
+
+  @override
+  Future<void> start() async {
+    if (broken) throw StateError('local simulated error');
+  }
+
+  @override
+  Future<void> stop() async => stopped = true;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
 void main() {
   group('network', skip: _hasConfig ? false : _needsConfig, () {
     late int apiPort;
@@ -45,6 +75,14 @@ void main() {
     var refreshStatus = 200;
     var refreshBody = '';
     final productRequests = <String>[];
+    final reports = <String>[];
+
+    setUp(() {
+      reports.clear();
+      CrashReportingService.apiReporter = (error, _) async =>
+          reports.add(error);
+    });
+    tearDown(() => CrashReportingService.apiReporter = null);
 
     setUpAll(() async {
       TestWidgetsFlutterBinding.ensureInitialized();
@@ -99,6 +137,13 @@ void main() {
           if (req.uri.path == '/api/products/404') {
             res.statusCode = 404;
             res.write('{"message":"not found"}');
+          } else if (req.uri.path == '/api/products/500') {
+            res.statusCode = 500;
+            res.write('{"message":"secret"}');
+          } else if (req.uri.path == '/api/products/8') {
+            res.write('not json');
+          } else if (req.uri.path == '/api/products/9') {
+            res.write('{"unexpected":true}');
           } else if (req.uri.path == '/api/products/7') {
             res.write('{"id":7,"title":"Seven","price":1}');
           } else {
@@ -306,6 +351,7 @@ void main() {
           expect(await UserInfoRepository().getUserInfo(), isA<Failure>());
           expect(sessionEnds, before);
           expect(await SecureStorageService.getAccessToken(), 'a-old');
+          expect(reports.single, contains('POST auth/refresh -> 500'));
         });
       });
     });
@@ -329,6 +375,51 @@ void main() {
       });
     });
 
+    test('every call is timed, without IDs or queries', () async {
+      final metrics = <_FakeMetric>[];
+      var broken = false;
+      addTearDown(() => PerformanceService.metricFactory = null);
+      PerformanceService.metricFactory = (url, method) {
+        final metric = _FakeMetric('${method.name} $url', broken: broken);
+        metrics.add(metric);
+        return metric;
+      };
+      final repository = ProductRepository();
+      await repository.getProducts(limit: 10, skip: 0, query: 'secret');
+      await repository.getProduct(7);
+      await repository.getProduct(500);
+      refreshStatus = 403;
+      await ApiTokenRefresh.refresh('r-old');
+      await pumpEventQueue();
+      final root = ConfigReader.rootApi();
+      expect(metrics.map((m) => (m.call, m.httpResponseCode, m.stopped)), [
+        ('Get ${root}products/search', 200, true),
+        ('Get ${root}products/id', 200, true),
+        ('Get ${root}products/id', 500, true),
+        ('Post ${root}auth/refresh', 403, true),
+      ]);
+
+      broken = true; // a failing measurement does not break the request
+      expect(await repository.getProduct(7), isA<Success>());
+      await pumpEventQueue();
+      expect(metrics.last.stopped, isFalse);
+    });
+
+    test('server errors and unusable answers are reported, 4xx not', () async {
+      final repository = ProductRepository();
+      for (final id in [7, 404, 500, 8, 9]) {
+        await repository.getProduct(id);
+      }
+      expect(reports, [
+        for (final error in [
+          '500',
+          'unreadable response',
+          'unexpected response',
+        ])
+          'API error: GET products/{id} -> $error, screen unknown',
+      ]);
+    });
+
     // AUTH: delete this group (and the four AUTH imports) when the app has
     // no login. 'Login', 'Login successful' and 'Home' are the template
     // texts: update them when you replace the home feature and routes in
@@ -348,6 +439,7 @@ void main() {
         final r = await login('bad');
         expect((r as Failure).error.description, 'wrong password');
         expect(sessionEnds, before);
+        expect(reports, isEmpty);
       });
 
       test('2xx without a token fails and saves nothing', () async {
@@ -456,6 +548,7 @@ void main() {
           List.generate(5, (_) => failureCode('me')),
         );
         expect(codes, everyElement(Constants.codeServerUnavailable));
+        expect(reports, everyElement(contains('GET me -> server unavailable')));
         expect(internetHeads, 1);
         expect(await failureCode('me'), Constants.codeServerUnavailable);
         expect(internetHeads, 1, reason: 'result reused within cache window');
@@ -469,6 +562,7 @@ void main() {
         });
         CheckInternetService.resetCache();
         expect(await failureCode('slow'), Constants.codeTimeout);
+        expect(reports.single, contains('GET slow -> timeout'));
         await slowApi.close(force: true);
       }, timeout: const Timeout(Duration(seconds: 60)));
 
@@ -476,6 +570,7 @@ void main() {
         CheckInternetService.publicEndpoints = ['http://127.0.0.1:1/'];
         CheckInternetService.resetCache();
         expect(await failureCode('me'), Constants.codeNetwork);
+        expect(reports, isEmpty);
       });
     });
   });

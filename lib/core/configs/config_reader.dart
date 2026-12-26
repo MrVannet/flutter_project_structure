@@ -18,6 +18,12 @@ abstract class ConfigReader {
   static const bool crashlyticsEnabled = bool.fromEnvironment(
     'crashlytics_enabled',
   );
+  static const bool analyticsEnabled = bool.fromEnvironment(
+    'analytics_enabled',
+  );
+  static const bool performanceEnabled = bool.fromEnvironment(
+    'performance_enabled',
+  );
   static const String firebaseProjectId = String.fromEnvironment(
     'firebase_project_id',
   );
@@ -57,7 +63,9 @@ abstract class ConfigReader {
             appFlavor != null ||
             selected == Environment.production ||
             fcmEnabled ||
-            crashlyticsEnabled) &&
+            crashlyticsEnabled ||
+            analyticsEnabled ||
+            performanceEnabled) &&
         appFlavor !=
             selected.nativeFlavorFor(
               android:
