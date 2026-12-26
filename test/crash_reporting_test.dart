@@ -1,7 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_project_structure/core/configs/config_reader.dart';
-import 'package:flutter_project_structure/core/crash_reporting/crash_reporting_service.dart';
+import 'package:flutter_project_structure/core/fcm_services/crash_reporting/crash_reporting_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

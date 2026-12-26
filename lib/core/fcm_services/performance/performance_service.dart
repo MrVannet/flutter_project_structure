@@ -4,9 +4,9 @@ import 'package:dio/dio.dart';
 import 'package:firebase_performance/firebase_performance.dart';
 import 'package:flutter/foundation.dart';
 
-import '../configs/config_reader.dart';
-import '../configs/firebase_setup.dart';
-import '../utils/helpers/endpoint_helper.dart';
+import '../../configs/config_reader.dart';
+import '../../configs/firebase_setup.dart';
+import '../../utils/helpers/endpoint_helper.dart';
 
 typedef HttpMetricFactory = HttpMetric Function(String url, HttpMethod method);
 

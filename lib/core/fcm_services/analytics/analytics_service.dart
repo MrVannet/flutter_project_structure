@@ -4,9 +4,9 @@ import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart' show NavigatorObserver;
 
-import '../configs/config_reader.dart';
-import '../configs/environment.dart';
-import '../configs/firebase_setup.dart';
+import '../../configs/config_reader.dart';
+import '../../configs/environment.dart';
+import '../../configs/firebase_setup.dart';
 
 /// Sends screen views and events to Google Analytics when `analytics_enabled`
 /// is true. When it is false, every method does nothing.

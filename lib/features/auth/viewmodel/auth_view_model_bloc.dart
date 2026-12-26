@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../core/analytics/analytics_service.dart';
+import '../../../core/fcm_services/analytics/analytics_service.dart';
 import '../../../core/network/network_error_model.dart';
 import '../../../core/network/result.dart';
 import '../../../core/storage/secure_storage_service.dart';
